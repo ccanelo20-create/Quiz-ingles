@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Present Perfect - Rafael</title>
+<style>
+:root{
+  --bg1:#101828;
+  --bg2:#1d4ed8;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --ok:#16a34a;
+  --bad:#dc2626;
+  --accent:#facc15;
+  --blue:#2563eb;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(circle at top left, #38bdf8 0, transparent 35%),
+    radial-gradient(circle at bottom right, #facc15 0, transparent 25%),
+    linear-gradient(135deg, var(--bg1), var(--bg2));
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:18px;
+}
+.app{
+  width:100%;
+  max-width:760px;
+  background:rgba(255,255,255,.95);
+  border-radius:28px;
+  padding:26px;
+  box-shadow:0 25px 70px rgba(0,0,0,.35);
+  overflow:hidden;
+}
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:18px;
+}
+.badge{
+  background:#eef2ff;
+  color:#1d4ed8;
+  padding:8px 12px;
+  border-radius:999px;
+  font-weight:bold;
+  font-size:14px;
+}
+h1,h2,p{margin-top:0}
+h1{
+  color:var(--text);
+  font-size:34px;
+  margin-bottom:10px;
+}
+h2{
+  color:var(--text);
+  font-size:24px;
+}
+p{
+  color:var(--muted);
+  line-height:1.5;
+}
+.start-card{
+  text-align:center;
+  padding:30px 10px;
+}
+.hero{
+  font-size:62px;
+  margin-bottom:12px;
+}
+button{
+  border:none;
+  border-radius:16px;
+  padding:15px 22px;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+  background:linear-gradient(135deg,#2563eb,#06b6d4);
+  color:white;
+  box-shadow:0 10px 20px rgba(37,99,235,.35);
+}
+button:hover{transform:translateY(-1px)}
+.hidden{display:none}
+.progress-wrap{
+  background:#e5e7eb;
+  height:12px;
+  border-radius:999px;
+  overflow:hidden;
+  margin:12px 0 18px;
+}
+.progress{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#22c55e,#facc15);
+  transition:.25s;
+}
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:10px;
+  margin-bottom:16px;
+}
+.stat{
+  background:#f8fafc;
+  padding:12px;
+  border-radius:16px;
+  text-align:center;
+  color:var(--text);
+  font-weight:bold;
+}
+.question-card{
+  background:#f8fafc;
+  border:1px solid #e5e7eb;
+  border-radius:22px;
+  padding:22px;
+}
+.question{
+  color:var(--text);
+  font-size:25px;
+  font-weight:bold;
+  margin-bottom:18px;
+}
+.options{
+  display:grid;
+  gap:12px;
+}
+.option{
+  width:100%;
+  text-align:left;
+  padding:15px;
+  border-radius:16px;
+  background:white;
+  border:2px solid #e5e7eb;
+  color:var(--text);
+  font-size:17px;
+  cursor:pointer;
+}
+.option:hover{
+  border-color:#2563eb;
+  background:#eff6ff;
+}
+.option.correct{
+  border-color:var(--ok);
+  background:#dcfce7;
+}
+.option.wrong{
+  border-color:var(--bad);
+  background:#fee2e2;
+}
+.feedback{
+  min-height:34px;
+  margin-top:16px;
+  font-weight:bold;
+  font-size:17px;
+}
+.ok{color:var(--ok)}
+.bad{color:var(--bad)}
+.next-btn{
+  margin-top:8px;
+  width:100%;
+}
+.result{
+  text-align:center;
+  padding:24px 8px;
+}
+.score-big{
+  font-size:56px;
+  color:#2563eb;
+  font-weight:bold;
+  margin:10px 0;
+}
+.review{
+  text-align:left;
+  margin-top:22px;
+  max-height:260px;
+  overflow:auto;
+  background:#f8fafc;
+  border-radius:18px;
+  padding:14px;
+}
+.review-item{
+  border-bottom:1px solid #e5e7eb;
+  padding:10px 0;
+  color:var(--text);
+}
+.review-item:last-child{border-bottom:none}
+.small{font-size:14px;color:#6b7280}
+@media(max-width:560px){
+  .app{padding:18px;border-radius:22px}
+  h1{font-size:28px}
+  .question{font-size:21px}
+  .stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="badge">Present Perfect</div>
+    <div class="badge">10th grade</div>
+  </div>
+
+  <section id="start" class="start-card">
+    <div class="hero">🎮</div>
+    <h1>Quiz de práctica para la prueba</h1>
+    <p>Responde preguntas de present perfect, past participle, yet, already, just, for y since.</p>
+    <p><b>Meta:</b> lograr 18 puntos o más.</p>
+    <button onclick="startQuiz()">Comenzar quiz</button>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="stats">
+      <div class="stat">Pregunta <span id="num">1</span>/<span id="total">20</span></div>
+      <div class="stat">Puntaje <span id="score">0</span></div>
+      <div class="stat">Tiempo <span id="time">30</span>s</div>
+    </div>
+    <div class="progress-wrap"><div id="progress" class="progress"></div></div>
+
+    <div class="question-card">
+      <div id="question" class="question"></div>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback"></div>
+      <button id="nextBtn" class="next-btn hidden" onclick="nextQuestion()">Siguiente</button>
+    </div>
+  </section>
+
+  <section id="result" class="result hidden">
+    <div class="hero">🏆</div>
+    <h2>Resultado final</h2>
+    <div id="finalScore" class="score-big"></div>
+    <p id="message"></p>
+    <button onclick="restartQuiz()">Intentar nuevamente</button>
+    <div id="review" class="review"></div>
+  </section>
+</div>
+
+<script>
+const questions = [
+  {q:"I ______ never ______ to America.", options:["have / been","has / been","have / be","has / be"], answer:0, exp:"Con I usamos have. El participio de be es been."},
+  {q:"She ______ just ______ her homework.", options:["has / finished","have / finished","has / finish","is / finished"], answer:0, exp:"Con she usamos has. Finished es participio regular."},
+  {q:"______ you ever ______ sushi?", options:["Have / tried","Has / tried","Have / try","Did / tried"], answer:0, exp:"En pregunta se usa Have + sujeto + participio."},
+  {q:"We ______ not ______ that film yet.", options:["have / seen","has / seen","have / saw","did / seen"], answer:0, exp:"We usa have. El participio de see es seen."},
+  {q:"He has already ______ a new laptop.", options:["buy","bought","buyed","buys"], answer:1, exp:"El participio de buy es bought."},
+  {q:"______ they ______ their grandparents this week?", options:["Have / visited","Has / visited","Have / visit","Did / visited"], answer:0, exp:"They usa have. Visited es participio regular."},
+  {q:"I have not ______ tennis for months.", options:["play","played","playing","plays"], answer:1, exp:"Después de have not va el participio. Play es regular: played."},
+  {q:"She has lived here ______ 2020.", options:["for","since","already","yet"], answer:1, exp:"Since se usa con un punto de inicio, como 2020."},
+  {q:"Has your brother ______ his homework yet?", options:["do","did","done","doing"], answer:2, exp:"El participio de do es done."},
+  {q:"We have not gone to the zoo ______.", options:["already","since","yet","for"], answer:2, exp:"Yet va al final en oraciones negativas y preguntas."},
+  {q:"Orden correcto: has / never / She / chocolate / eaten", options:["She has never eaten chocolate.","She never has eaten chocolate.","Has she never eaten chocolate.","She has eaten never chocolate."], answer:0, exp:"Orden: sujeto + has + never + participio."},
+  {q:"Orden correcto: since / has / lived / He / here / 2019", options:["He has lived here since 2019.","He lived has here since 2019.","He has here lived since 2019.","Has he lived here since 2019."], answer:0, exp:"Orden afirmativo: sujeto + has + participio + complemento."},
+  {q:"Orden correcto: homework / yet / you / finished / your / Have", options:["Have you finished your homework yet?","You have finished your homework yet?","Have finished you your homework yet?","Have you finish your homework yet?"], answer:0, exp:"Orden de pregunta: Have + sujeto + participio."},
+  {q:"Past participle de go:", options:["went","gone","going","goed"], answer:1, exp:"Go, went, gone."},
+  {q:"Past participle de write:", options:["wrote","written","writed","writing"], answer:1, exp:"Write, wrote, written."},
+  {q:"Past participle de take:", options:["took","taken","taking","taked"], answer:1, exp:"Take, took, taken."},
+  {q:"Past participle de begin:", options:["began","begun","beginning","begined"], answer:1, exp:"Begin, began, begun."},
+  {q:"We use ______ with a period of time.", options:["since","for","yet","ever"], answer:1, exp:"For se usa con duración: for two years, for months."},
+  {q:"We use ______ in questions about life experiences.", options:["ever","already","for","just"], answer:0, exp:"Ever se usa para preguntar experiencias."},
+  {q:"Choose the correct sentence.", options:["She has just cleaned the house.","She have just cleaned the house.","She has just clean the house.","She has cleaned just the house."], answer:0, exp:"Just va entre has y el participio."}
+];
+
+let current = 0;
+let score = 0;
+let timeLeft = 30;
+let timer = null;
+let answered = false;
+let history = [];
+
+document.getElementById("total").textContent = questions.length;
+
+function beep(freq, duration){
+  try{
+    const audio = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    osc.frequency.value = freq;
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + duration);
+    osc.stop(audio.currentTime + duration);
+  }catch(e){}
+}
+
+function startQuiz(){
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion(){
+  answered = false;
+  timeLeft = 30;
+  document.getElementById("time").textContent = timeLeft;
+  document.getElementById("nextBtn").classList.add("hidden");
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("num").textContent = current + 1;
+  document.getElementById("score").textContent = score;
+  document.getElementById("progress").style.width = ((current) / questions.length * 100) + "%";
+
+  const q = questions[current];
+  document.getElementById("question").textContent = q.q;
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+
+  q.options.forEach((opt, i)=>{
+    const div = document.createElement("div");
+    div.className = "option";
+    div.textContent = opt;
+    div.onclick = ()=>selectAnswer(i, div);
+    box.appendChild(div);
+  });
+
+  clearInterval(timer);
+  timer = setInterval(()=>{
+    timeLeft--;
+    document.getElementById("time").textContent = timeLeft;
+    if(timeLeft <= 0){
+      clearInterval(timer);
+      timeOut();
+    }
+  },1000);
+}
+
+function selectAnswer(index, element){
+  if(answered) return;
+  answered = true;
+  clearInterval(timer);
+  const q = questions[current];
+  const opts = document.querySelectorAll(".option");
+
+  opts.forEach((o,i)=>{
+    o.style.pointerEvents = "none";
+    if(i === q.answer) o.classList.add("correct");
+  });
+
+  let correct = index === q.answer;
+  if(correct){
+    score++;
+    element.classList.add("correct");
+    document.getElementById("feedback").innerHTML = "<span class='ok'>Correcto.</span> " + q.exp;
+    beep(720,.15);
+  }else{
+    element.classList.add("wrong");
+    document.getElementById("feedback").innerHTML = "<span class='bad'>Incorrecto.</span> " + q.exp;
+    beep(180,.2);
+  }
+
+  history.push({q:q.q, chosen:q.options[index], correct:q.options[q.answer], ok:correct});
+  document.getElementById("score").textContent = score;
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function timeOut(){
+  if(answered) return;
+  answered = true;
+  const q = questions[current];
+  const opts = document.querySelectorAll(".option");
+  opts.forEach((o,i)=>{
+    o.style.pointerEvents = "none";
+    if(i === q.answer) o.classList.add("correct");
+  });
+  document.getElementById("feedback").innerHTML = "<span class='bad'>Tiempo terminado.</span> " + q.exp;
+  history.push({q:q.q, chosen:"Sin respuesta", correct:q.options[q.answer], ok:false});
+  document.getElementById("nextBtn").classList.remove("hidden");
+  beep(160,.25);
+}
+
+function nextQuestion(){
+  current++;
+  if(current < questions.length){
+    showQuestion();
+  }else{
+    finishQuiz();
+  }
+}
+
+function finishQuiz(){
+  clearInterval(timer);
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("progress").style.width = "100%";
+  document.getElementById("finalScore").textContent = score + " / " + questions.length;
+
+  let msg = "";
+  if(score >= 18) msg = "Excelente. Está listo para la prueba.";
+  else if(score >= 14) msg = "Buen resultado. Conviene repasar participios y uso de yet, for y since.";
+  else msg = "Debe repasar antes de la prueba. Repite el quiz y revisa los errores.";
+
+  document.getElementById("message").textContent = msg;
+
+  const review = document.getElementById("review");
+  review.innerHTML = "<h3>Revisión de respuestas</h3>";
+  history.forEach((h,i)=>{
+    const div = document.createElement("div");
+    div.className = "review-item";
+    div.innerHTML = "<b>" + (i+1) + ". " + h.q + "</b><br>" +
+      "<span class='small'>Tu respuesta: " + h.chosen + "</span><br>" +
+      "<span class='small'>Correcta: " + h.correct + "</span>";
+    review.appendChild(div);
+  });
+}
+
+function restartQuiz(){
+  current = 0;
+  score = 0;
+  history = [];
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  showQuestion();
+}
+</script>
+</body>
+</html>
